@@ -37,5 +37,19 @@ venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-## Results
-Coming soon.
+
+## Key Findings (EDA + SQL)
+1. Fraud occurs only in TRANSFER and CASH_OUT (4,097 and 4,116 cases); CASH_IN, DEBIT and PAYMENT have zero fraud.
+2. TRANSFER has the highest fraud rate (0.77%), about 4x CASH_OUT (0.18%).
+3. Fraud transactions are much larger: median 441K vs 75K for legitimate ones; the fraud rate reaches 6.46% above 5M.
+4. Fraud peaks in the early-morning hours when legitimate traffic is lowest.
+5. 97.6% of fraud empties the sender's account.
+
+## Baselines to beat
+| Detector | Flagged | Precision | Recall |
+|---|---|---|---|
+| Built-in isFlaggedFraud | 16 | 100% | 0.19% |
+| SQL rule (account emptied) | 1,188,074 | 0.67% | 97.55% |
+
+![Fraud by type](images/fraud_by_type.png)
+![Fraud by hour](images/fraud_by_hour.png)
