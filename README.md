@@ -68,3 +68,31 @@ Random-model PR-AUC on the test set: 0.0077
 **Data leakage finding:** PaySim's balance columns let models score near-perfectly
 (Random Forest PR-AUC = 1.0), but this is a simulation artifact, not real fraud
 behaviour. All reported results use the leak-safe feature set (type, amount, hour).
+
+
+## Business Impact (test period, leak-safe XGBoost)
+
+Assumptions: flagged fraud is blocked before money leaves; each alert has a fixed
+review cost (expressed as % of the average fraud amount, ~1.57M simulated currency).
+
+**Alert budget:** reviewing only the top 1% of transactions by model score captures
+44% of fraud cases and 72% of fraud value (random review would catch 1%).
+
+| Review cost | Model alerts | Net fraud value saved (model) | (SQL rule) |
+|---|---|---|---|
+| 0.06% of avg fraud | 36.8% of txns | 94.8% | 80.5% |
+| 0.64% | 5.8% | 85.9% | 47.6% |
+| 3.2% | 1.8% | 73.5% | -98.6% |
+| 6.4% | 1.4% | 66.8% | -281.3% |
+
+At equal alert volume (44% of transactions) the SQL rule catches more fraud cases
+(97% vs 87%) but less fraud value (84% vs 98%). The model's advantage is at small
+alert budgets, where a rule that flags 44% of transactions is unusable.
+
+Limitations: threshold chosen on the test period (optimistic); PaySim is synthetic
+and its fraud is injected at a steady rate, so absolute numbers will not transfer
+to real data.
+
+![Precision-Recall curve](images/pr_curve_xgb_safe.png)
+
+
