@@ -53,3 +53,18 @@ pip install -r requirements.txt
 
 ![Fraud by type](images/fraud_by_type.png)
 ![Fraud by hour](images/fraud_by_hour.png)
+
+## Model Results (time-based split, test = later 20% of steps)
+
+Random-model PR-AUC on the test set: 0.0077
+
+| Features | Model | PR-AUC | Precision | Recall |
+|---|---|---|---|---|
+| Leak-safe | Logistic Regression | 0.082 | 0.032 | 0.710 |
+| Leak-safe | Random Forest | 0.361 | 0.067 | 0.613 |
+| Leak-safe | **XGBoost** | **0.397** | 0.044 | 0.660 |
+| All columns | Random Forest | 1.000 | 0.9998 | 0.9995 |
+
+**Data leakage finding:** PaySim's balance columns let models score near-perfectly
+(Random Forest PR-AUC = 1.0), but this is a simulation artifact, not real fraud
+behaviour. All reported results use the leak-safe feature set (type, amount, hour).
